@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zodiaco</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Georgia, serif;
+            background: #020617;
+            color: #fbbf24;
+            min-height: 100vh;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 0;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            letter-spacing: 0.2em;
+            color: #fbbf24;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-style: italic;
+            color: #a78330;
+            font-size: 1rem;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid #fbbf2455;
+            border-radius: 12px;
+            padding: 36px;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            color: #a78330;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #fbbf2440;
+            border-radius: 8px;
+            color: #fbbf24;
+            font-size: 1rem;
+            font-family: Georgia, serif;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        input[type="date"]:focus {
+            border-color: #fbbf24;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #f59e0b;
+            color: #020617;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: Georgia, serif;
+            font-weight: bold;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        button:hover { background: #fbbf24; }
+
+        .result { display: none; }
+
+        .sign-symbol {
+            font-size: 7rem;
+            text-align: center;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .sign-name {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-bottom: 4px;
+            letter-spacing: 0.15em;
+        }
+
+        .sign-dates {
+            text-align: center;
+            color: #a78330;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 20px;
+            border-top: 1px solid #fbbf2430;
+            border-bottom: 1px solid #fbbf2430;
+            padding: 6px 0;
+        }
+
+        .sign-desc {
+            color: #cbd5e1;
+            font-style: italic;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .info-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-box {
+            flex: 1;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #fbbf2420;
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+
+        .info-box span {
+            display: block;
+            font-size: 0.75rem;
+            color: #61a7ac;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .info-box strong {
+            font-size: 1rem;
+            color: #e7880b;
+        }
+
+        .element-badge {
+            display: inline-block;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+            border: 1px solid currentColor;
+            
+            
+        }
+
+        .fire   { color: #ff6b35; }
+        .earth  { color: #7cb342; }
+        .air    { color: #4fc3f7; }
+        .water  { color: #7c4dff; }
+
+        .back-btn {
+            background: transparent;
+            color: #a78330;
+            border: 1px solid #fbbf2430;
+            margin-top: 16px;
+            font-size: 0.85rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(251, 191, 36, 0.05);
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+
+<div class="page">
+    <h1>✦ ZODIACO ✦</h1>
+    <p class="subtitle">Las estrellas te han estado esperando...</p>
+
+    <div class="card" id="form-card">
+        <label>Fecha de nacimiento</label>
+        <input type="date" id="birthdate">
+        <button onclick="revealZodiac()">Descubrir mi signo</button>
+    </div>
+
+    <div class="card result" id="result-card">
+        <span class="sign-symbol" id="sym"></span>
+        <div class="sign-name" id="sname"></div>
+        <div class="sign-dates" id="sdates"></div>
+        <div id="sbadge" class="element-badge"></div>
+        <p class="sign-desc" id="sdesc"></p>
+        <div class="info-row">
+            <div class="info-box">
+                <span>Planeta</span>
+                <strong id="splanet"></strong>
+            </div>
+            <div class="info-box">
+                <span>Modalidad</span>
+                <strong id="smod"></strong>
+            </div>
+        </div>
+        <button class="back-btn" onclick="goBack()">← Consultar otra fecha</button>
+    </div>
+</div>
+
+<script>
+const signs = [
+    { name:"Aries",      sym:"♈", sm:3,  sd:21, em:4,  ed:19, el:"Fuego", ec:"fire",  planet:"Marte",    mod:"Cardinal", desc:"El pionero del zodíaco. Impulsivo, valiente y lleno de energía. Los arianos son líderes naturales que abren camino con fuerza y determinación." },
+    { name:"Tauro",      sym:"♉", sm:4,  sd:20, em:5,  ed:20, el:"Tierra",ec:"earth", planet:"Venus",    mod:"Fijo",     desc:"El constructor del zodíaco. Paciente, estable y determinado. Los taurinos aman los placeres sensoriales y construyen con calma y perseverancia." },
+    { name:"Géminis",    sym:"♊", sm:5,  sd:21, em:6,  ed:20, el:"Aire",  ec:"air",   planet:"Mercurio", mod:"Mutable",  desc:"El mensajero del zodíaco. Versátil, curioso y comunicativo. Los geminianos se mueven entre ideas con agilidad mental y encanto social." },
+    { name:"Cáncer",     sym:"♋", sm:6,  sd:21, em:7,  ed:22, el:"Agua",  ec:"water", planet:"Luna",     mod:"Cardinal", desc:"El protector del zodíaco. Sensible, intuitivo y profundamente leal. Los cancerianos cuidan a los suyos con amor incondicional y emoción genuina." },
+    { name:"Leo",        sym:"♌", sm:7,  sd:23, em:8,  ed:22, el:"Fuego", ec:"fire",  planet:"Sol",      mod:"Fijo",     desc:"El rey del zodíaco. Carismático, generoso y creativo. Los leoninos brillan con luz propia y llenan cada espacio con energía y presencia magnética." },
+    { name:"Virgo",      sym:"♍", sm:8,  sd:23, em:9,  ed:22, el:"Tierra",ec:"earth", planet:"Mercurio", mod:"Mutable",  desc:"El alquimista del zodíaco. Meticuloso, analítico y servicial. Los virginianos buscan la perfección y encuentran soluciones donde otros solo ven caos." },
+    { name:"Libra",      sym:"♎", sm:9,  sd:23, em:10, ed:22, el:"Aire",  ec:"air",   planet:"Venus",    mod:"Cardinal", desc:"El diplomático del zodíaco. Justo, encantador y equilibrado. Los librianos buscan armonía en cada relación y belleza en cada rincón del mundo." },
+    { name:"Escorpio",   sym:"♏", sm:10, sd:23, em:11, ed:21, el:"Agua",  ec:"water", planet:"Plutón",   mod:"Fijo",     desc:"El transformador del zodíaco. Intenso, misterioso y apasionado. Los escorpianos conocen los secretos más profundos y se reinventan desde las cenizas." },
+    { name:"Sagitario",  sym:"♐", sm:11, sd:22, em:12, ed:21, el:"Fuego", ec:"fire",  planet:"Júpiter",  mod:"Mutable",  desc:"El explorador del zodíaco. Optimista, libre y filosófico. Los sagitarianos buscan la verdad y la aventura más allá de todo horizonte conocido." },
+    { name:"Capricornio",sym:"♑", sm:12, sd:22, em:1,  ed:19, el:"Tierra",ec:"earth", planet:"Saturno",  mod:"Cardinal", desc:"El maestro del zodíaco. Ambicioso, disciplinado y responsable. Los capricornianos escalan lentamente, pero siempre llegan a la cima." },
+    { name:"Acuario",    sym:"♒", sm:1,  sd:20, em:2,  ed:18, el:"Aire",  ec:"air",   planet:"Urano",    mod:"Fijo",     desc:"El visionario del zodíaco. Original, independiente y humanitario. Los acuarianos piensan en el futuro y desafían las reglas del presente." },
+    { name:"Piscis",     sym:"♓", sm:2,  sd:19, em:3,  ed:20, el:"Agua",  ec:"water", planet:"Neptuno",  mod:"Mutable",  desc:"El soñador del zodíaco. Sensible, artístico e intuitivo. Los piscianos navegan entre mundos y sienten el universo con toda su alma." }
+];
+
+const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+// Recibe una fecha en texto (ej. "1990-03-25") y devuelve el objeto del signo correspondiente.
+// Capricornio se trata aparte porque su rango cruza dos meses distintos (diciembre y enero).
+function getSign(dateStr) {
+    const d = new Date(dateStr);
+    const m = d.getMonth() + 1, day = d.getDate(); // getMonth() devuelve 0-11, por eso se suma 1
+    for (let s of signs) {
+        // Caso especial: Capricornio cruza el cambio de año
+        if (s.name === "Capricornio") {
+            if ((m === 12 && day >= 22) || (m === 1 && day <= 19)) return s;
+            continue;
+        }
+        // Para el resto: verifica si el día cae dentro del rango de inicio o fin del signo
+        if ((m === s.sm && day >= s.sd) || (m === s.em && day <= s.ed)) return s;
+    }
+    return null; // Si no se encontró ningún signo (no debería ocurrir con fechas válidas)
+}
+
+// Se ejecuta al hacer clic en "Descubrir mi signo".
+// Lee la fecha ingresada, busca el signo y rellena el HTML con los datos del resultado.
+function revealZodiac() {
+    const val = document.getElementById('birthdate').value;
+    if (!val) return; // Si no hay fecha seleccionada, no hace nada
+
+    const s = getSign(val);
+    if (!s) return; // Protección por si getSign no encuentra nada
+
+    // Rellena cada elemento del HTML con los datos del signo encontrado
+    document.getElementById('sym').textContent = s.sym;
+    document.getElementById('sname').textContent = s.name;
+    document.getElementById('sdates').textContent = `${s.sd} ${months[s.sm-1]} – ${s.ed} ${months[s.em-1]}`;
+    document.getElementById('sdesc').textContent = s.desc;
+    document.getElementById('splanet').textContent = s.planet;
+    document.getElementById('smod').textContent = s.mod;
+
+    // Actualiza el badge del elemento (Fuego, Tierra, Aire, Agua) con su color CSS correspondiente
+    const badge = document.getElementById('sbadge');
+    badge.textContent = s.el;
+    badge.className = 'element-badge ' + s.ec; // ec = clase CSS del elemento (ej. "fire", "water")
+
+    // Oculta el formulario y muestra la tarjeta de resultado
+    document.getElementById('form-card').style.display = 'none';
+    const r = document.getElementById('result-card');
+    r.style.display = 'block';
+}
+
+// Vuelve a mostrar el formulario y oculta el resultado.
+// También limpia el campo de fecha para que el usuario pueda ingresar una nueva.
+function goBack() {
+    document.getElementById('result-card').style.display = 'none';
+    document.getElementById('form-card').style.display = 'block';
+    document.getElementById('birthdate').value = '';
+}
+
+// --- Animación de fondo con p5.js ---
+// Se usa en modo "instancia" (new p5(fn)) para no contaminar el ámbito global.
+new p5(function(p) {
+    let stars = []; // Arreglo que guarda los datos de cada estrella
+    let lines = []; // Arreglo que guarda los grupos de puntos de cada constelación
+
+    // p.setup se ejecuta una sola vez al inicio.
+    // Crea el canvas y genera las posiciones aleatorias de estrellas y constelaciones.
+    p.setup = function() {
+        let c = p.createCanvas(p.windowWidth, p.windowHeight);
+        c.parent('canvas-container'); // Inserta el canvas dentro del div con id "canvas-container"
+
+        // Genera 200 estrellas con posición, tamaño y fase de parpadeo aleatorios
+        for (let i = 0; i < 200; i++) {
+            stars.push({
+                x: p.random(p.width),
+                y: p.random(p.height),
+                r: p.random(0.5, 2.5),  // radio entre 0.5 y 2.5 px
+                t: p.random(100)         // fase inicial del parpadeo (offset del seno)
+            });
+        }
+
+        // Genera 12 constelaciones ficticias, cada una con 3-4 puntos conectados
+        for (let i = 0; i < 12; i++) {
+            let cx = p.random(p.width), cy = p.random(p.height); // centro de la constelación
+            let pts = [];
+            for (let j = 0; j < p.floor(p.random(3, 5)); j++) {
+                // Cada punto se desplaza aleatoriamente desde el centro
+                pts.push({ x: cx + p.random(-120, 120), y: cy + p.random(-100, 100) });
+            }
+            lines.push(pts);
+        }
+    };
+
+    // p.draw se ejecuta en bucle (~60 veces por segundo).
+    // Redibuja el fondo en cada frame: estrellas parpadeantes y líneas de constelación.
+    p.draw = function() {
+        p.clear(); // Limpia el frame anterior (fondo transparente)
+
+        // Dibuja cada estrella con brillo oscilante usando una función seno
+        p.noStroke();
+        for (let s of stars) {
+            // bri oscila entre 100 y 220 gracias al seno del tiempo + el offset individual
+            let bri = p.sin(p.frameCount * 0.03 + s.t) * 60 + 160;
+            p.fill(255, 223, 120, bri); // color dorado con alfa variable
+            p.circle(s.x, s.y, s.r * 2);
+        }
+
+        // Dibuja las líneas de constelación en dorado semitransparente
+        p.stroke(251, 191, 36, 50);
+        p.strokeWeight(1);
+        p.noFill();
+        for (let pts of lines) {
+            p.beginShape();
+            for (let pt of pts) p.vertex(pt.x, pt.y); // une los puntos con líneas
+            p.endShape();
+
+            // Dibuja un pequeño círculo en cada vértice de la constelación
+            for (let pt of pts) {
+                p.noStroke();
+                p.fill(251, 191, 36, 80);
+                p.circle(pt.x, pt.y, 4);
+                p.stroke(251, 191, 36, 50); // restaura el stroke para la siguiente iteración
+            }
+        }
+    };
+
+    // Se llama automáticamente cuando el usuario redimensiona la ventana.
+    // Ajusta el canvas al nuevo tamaño de la pantalla.
+    p.windowResized = function() {
+        p.resizeCanvas(p.windowWidth, p.windowHeight);
+    };
+});
+</script>
+</body>
+</html>
